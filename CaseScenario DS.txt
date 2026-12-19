@@ -1,3 +1,4 @@
+CASE.1
 Who the users are :
 Primary users: second-year computer science students taking a Data Structures and Algorithms course. They already know arrays, linked lists, and binary heaps, but are meeting binomial heaps for the first time.
 
@@ -24,3 +25,68 @@ Control the pace. If she misses a step, she uses < Back and Next > to move throu
 Explore operations. She clicks Find Min to highlight the smallest key. She then clicks Extract Min and watches the root being removed, its children becoming new roots, and the trees being linked again.
 Test herself. She uses Decrease Key, Delete, Merge, and Random. She predicts the result before pressing Next and checks if she was right. Invalid input (a missing value, or a non-number) shows a clear error message.
 Save and return. She closes the program. When she reopens it, her heap is restored from heap_data.txt.
+------------------------------------------------------------------------------------------
+
+CASE.2
+Who Are the Users:
+The main users are hospital receptionists, emergency department staff, and healthcare administrators who need to organize patients according to their urgency levels.
+
+
+Where and When Is the Project Used:
+The system is used in a hospital emergency department, especially during busy periods when many patients arrive and need to be organized according to their medical priority.
+
+
+The Problem Without the Project:
+During busy periods, hospital staff may have difficulty organizing patients and keeping track of their priority levels, Without an organized priority queue, it can become difficult to identify which patient should be attended to first, especially when new emergency cases arrive while other patients are waiting.
+
+
+Step-by-Step Use Case Scenario
+
+Imagine a hospital emergency department receiving several patients with different urgency levels.
+
+Step 1: Hospital staff enter patients' priority values into the application and click Insert to create a priority queue.
+
+Step 2: Staff use Find Min to identify the patient with the highest medical priority (the smallest numerical value).
+
+Step 3: If a patient's condition becomes more serious, staff use Decrease Key to increase their priority.
+
+Step 4: Staff use Extract Min to remove the highest-priority patient from the waiting queue when they are ready to receive medical attention.
+
+Step 5: If a patient leaves the queue, staff use Delete to remove their priority value.
+
+Step 6: If two departments need to combine their waiting queues, staff use Merge to combine the two heaps.
+
+---------------------------------------------------------------------------------------
+
+CASE.3
+Who Are the Users:
+The main user is a software developer or programmer who wants to test and understand the behavior of a Binomial Heap before using the data structure in a larger software project.
+
+
+Where and When Is the Project Used:
+The application is used in a software development environment, such as a programmer's office or home workspace, while implementing or testing algorithms that require efficient priority queue operations.
+
+
+The Problem Without the Project:
+When programmers implement a Binomial Heap manually, it can be difficult to identify whether the tree structure is being maintained correctly after different operations.
+Debugging pointer-based structures can also be challenging because programmers cannot easily see the relationships between nodes or understand how the structure changes after inserting, deleting, or merging elements.
+Testing different input values manually can take time, especially when dealing with multiple operations.
+
+
+Step-by-Step Use Case Scenario:
+
+Imagine a programmer developing a task-management system where tasks are organized according to their priority levels.
+
+Step 1: The programmer enters several priority values and clicks Insert to create a Binomial Heap.
+
+Step 2: The programmer uses Find Min to identify the task with the highest priority.
+
+Step 3: If a task's priority changes, the programmer uses Decrease Key to update its value.
+
+Step 4: The programmer uses Extract Min to remove the highest-priority task from the queue.
+
+Step 5: If a task is no longer needed, the programmer uses Delete to remove it.
+
+Step 6: The programmer uses Merge to combine two priority queues and Random to test the heap with randomly generated values.
+
+Step 7: The programmer can save the data automatically and reload it later to continue testing.
