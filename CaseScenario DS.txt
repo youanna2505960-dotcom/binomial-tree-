@@ -1,0 +1,26 @@
+Who the users are :
+Primary users: second-year computer science students taking a Data Structures and Algorithms course. They already know arrays, linked lists, and binary heaps, but are meeting binomial heaps for the first time.
+
+
+Where and when it is used:
+In the classroom or lab: during the week the course covers advanced heaps. The instructor runs the application on the projector while explaining insertion, merging, and extract-min.
+
+
+The problem without the project:
+Binomial heaps are hard to learn from textbooks and slides.
+Static diagrams show only the "before" and "after" of an operation. The steps in between (linking two trees of equal degree, reversing the children of a removed root, merging root lists by degree) are skipped, and these are exactly the steps students get wrong.
+
+
+How the project solves it:
+The application shows the heap as a drawing and plays each operation as an animation, one step at a time. Each step has a short explanation (for example, "Two B0 trees: link roots 7 and 10"), and the nodes involved are highlighted. The student can pause, go back, and move forward at their own pace. The heap is saved to a file, so it is still there the next time the program is opened.
+
+
+Step-by-step :
+
+Sara is a student preparing for her data structures midterm.
+Open the program. She sees a prompt to type numbers and press Insert.
+Build a heap. She types 10, 3, 7 and clicks Insert. The animation shows each linking step, for example "Two B0 trees: link roots 10 and 3," and ends with the finished heap.
+Control the pace. If she misses a step, she uses < Back and Next > to move through the animation frame by frame.
+Explore operations. She clicks Find Min to highlight the smallest key. She then clicks Extract Min and watches the root being removed, its children becoming new roots, and the trees being linked again.
+Test herself. She uses Decrease Key, Delete, Merge, and Random. She predicts the result before pressing Next and checks if she was right. Invalid input (a missing value, or a non-number) shows a clear error message.
+Save and return. She closes the program. When she reopens it, her heap is restored from heap_data.txt.
