@@ -1,0 +1,106 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <QApplication>
+#include <QWidget>
+#include <QPainter>
+#include <QPushButton>
+#include <QLineEdit>
+#include <QLabel>
+#include <QMessageBox>
+#include <QTimer>
+#include <QFile>
+#include <QTextStream>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QRegularExpression>
+#include <QRandomGenerator>
+#include <algorithm>
+#include <functional>
+#include <string>
+#include <vector>
+using namespace std;
+
+
+class Node {
+public:
+    int key;
+    int degree = 0;
+    Node* parent = nullptr;
+    Node* child = nullptr;
+    Node* sibling = nullptr;
+    Node(int value) : key(value) {}
+};
+
+class BinomialHeap {
+private:
+    Node* head = nullptr;
+
+    void report(const string& text, Node* roots, Node* a = nullptr, Node* b = nullptr) {
+        if (onStep) onStep(text, roots, a, b);
+    }
+
+    void linkTrees(Node* y, Node* z) {
+        y->parent = z;
+        y->sibling = z->child;
+        z->child = y;
+        z->degree++;
+    }
+
+    Node* mergeRootLists(Node* h1, Node* h2) {
+        if (h1 == nullptr) return h2;
+        if (h2 == nullptr) return h1;
+        Node* newHead = nullptr;
+        Node* tail = nullptr;
+        while (h1 != nullptr && h2 != nullptr) {
+            Node* selected;
+            if (h1->degree <= h2->degree) { selected = h1; h1 = h1->sibling; }
+            else { selected = h2; h2 = h2->sibling; }
+            if (newHead == nullptr) newHead = tail = selected;
+            else { tail->sibling = selected; tail = selected; }
+        }
+        tail->sibling = (h1 != nullptr) ? h1 : h2;
+        return newHead;
+    }
+
+    Node* unionHeaps(Node* h1, Node* h2) {
+        Node* newHead = mergeRootLists(h1, h2);
+        if (newHead == nullptr) return nullptr;
+        report("Root lists merged in order of degree.", newHead);
+
+        Node* prev = nullptr;
+        Node* curr = newHead;
+        Node* next = curr->sibling;
+
+        while (next != nullptr) {
+            if (curr->degree != next->degree ||
+                (next->sibling != nullptr && next->sibling->degree == curr->degree)) {
+                prev = curr;
+                curr = next;
+            }
+            else {
+                report("Two B" + to_string(curr->degree) + " trees: link roots " + to_string(curr->key) +
+                    " and " + to_string(next->key) + ".", newHead, curr, next);
+                Node* parentNode;
+                Node* childNode;
+                if (curr->key <= next->key) {
+                    curr->sibling = next->sibling;
+                    parentNode = curr;
+                    childNode = next;
+                }
+                else {
+                    if (prev == nullptr) newHead = next;
+                    else prev->sibling = next;
+                    parentNode = next;
+                    childNode = curr;
+                    curr = next;
+                }
+                linkTrees(childNode, parentNode);
+                report(to_string(childNode->key) + " is now a child of " +
+                    to_string(parentNode->key) + " (B" + to_string(parentNode->degree) + ").",
+                    newHead, parentNode, childNode);
+            }
+            next = curr->sibling;
+        }
+        return newHead;
+    }
