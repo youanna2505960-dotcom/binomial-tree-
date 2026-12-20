@@ -1,0 +1,168 @@
+    Node* findInTree(Node* root, int value) {
+        if (root == nullptr) return nullptr;
+        if (root->key == value) return root;
+        for (Node* c = root->child; c != nullptr; c = c->sibling) {
+            Node* result = findInTree(c, value);
+            if (result != nullptr) return result;
+        }
+        return nullptr;
+    }
+
+
+    Node* reverseChildren(Node* node) {
+        Node* previous = nullptr;
+        while (node != nullptr) {
+            Node* next = node->sibling;
+            node->sibling = previous;
+            node->parent = nullptr;
+            previous = node;
+            node = next;
+        }
+        return previous;
+    }
+
+    void destroyTree(Node* root) {
+        if (root == nullptr) return;
+        Node* c = root->child;
+        while (c != nullptr) {
+            Node* next = c->sibling; 
+            destroyTree(c);
+            c = next;
+        }
+        delete root;
+    }
+
+    void collectKeys(Node* node, vector<int>& out) const { //de function 3shan lma a3ml save fe lel tree fe file , w esta5dmna vector 3shan hoa msh Fixed size zy el array 
+        if (node == nullptr) return;
+        out.push_back(node->key);
+        collectKeys(node->child, out);
+        collectKeys(node->sibling, out);
+    }
+
+    void removeRoot(Node* target) {  //bnst5dmha fe el (deleteKey , extractMin)
+        Node* previous = nullptr; //null 3shan lw mdenhash value hta5od random value mn el garbage w 3shan mafish haga 2abl el Root
+        Node* current = head; //mt3arfa fe el class w btetgadd constantly
+        while (current != target) { 
+            previous = current;
+            current = current->sibling; //traversing over roots
+        }
+        if (previous == nullptr) head = target->sibling; //First yeb2a mda5alsh el loop asln w awl Root = target ,Second head = el sibling 3shan a3ml separation lel Root
+        else previous->sibling = target->sibling; // nfs el haga ba separate el target aw el Root
+
+        Node* children = reverseChildren(target->child); //Rearranging children due to their degree
+        delete target;
+        head = unionHeaps(head, children);
+    }
+
+public:
+    function<void(const string&, Node*, Node*, Node*)> onStep; // hna est5dmna library bta3t functional 3shan n2dar ne7faz function fe variable 
+
+    BinomialHeap() = default; //default constructor
+    BinomialHeap(const BinomialHeap&) = delete; //prevents the creation of a new object via copying 3shan mye7salsh double deletion
+    BinomialHeap& operator=(const BinomialHeap&) = delete; //prevents copying an existing object into another object that already exists
+    ~BinomialHeap() { clear(); } //to clear the reserved memory
+
+    void clear() {
+        while (head != nullptr) {
+            Node* next = head->sibling;
+            destroyTree(head);
+            head = next;
+        }
+    }
+
+    Node* roots() const { return head; }
+
+    vector<int> keys() const {
+        vector<int> out;
+        collectKeys(head, out);
+        return out;
+    }
+
+    Node* findNode(int value) {
+        for (Node* c = head; c != nullptr; c = c->sibling) {
+            Node* result = findInTree(c, value);
+            if (result != nullptr) return result;
+        }
+        return nullptr;
+    }
+
+    void insert(int value) { head = unionHeaps(head, new Node(value)); }
+
+    Node* minimumNode() {
+        Node* best = head;
+        for (Node* c = head; c != nullptr; c = c->sibling)
+            if (c->key < best->key) best = c;
+        return best;
+    }
+
+    Node* maximumNode() { return maxFrom(head); }
+
+    Node* maxFrom(Node* node) {
+        if (node == nullptr) return nullptr;
+        Node* best = node;
+        for (Node* other : { maxFrom(node->child), maxFrom(node->sibling) })
+            if (other != nullptr && other->key > best->key) best = other;
+        return best;
+    }
+---------------------------------------------------------------------------------------------------------
+int main(int argc, char* argv[]) {
+    QApplication app(argc, argv);
+
+    heapData.onStep = [](const string& text, Node* roots, Node* a, Node* b) {
+        canvas->frames.push_back(capture(text, roots, a, b));
+        };
+
+    window = new QWidget;
+    window->setWindowTitle("Binomial Heap Visualizer");
+    window->resize(1060, 650);
+
+    canvas = new Canvas;
+    timer = new QTimer(window);
+    QObject::connect(timer, &QTimer::timeout, [] {
+        if (canvas->shown + 1 < canvas->frames.size()) canvas->showFrame(canvas->shown + 1);
+        else timer->stop();
+        });
+
+    editValue = new QLineEdit;
+    editValue->setPlaceholderText("e.g. 10, 3, 7");
+    editNew = new QLineEdit;
+    editNew->setMaximumWidth(100);
+
+    auto* inputRow = new QHBoxLayout;
+    inputRow->addWidget(new QLabel("Value:"));
+    inputRow->addWidget(editValue, 1);
+    inputRow->addWidget(new QLabel("New value:"));
+    inputRow->addWidget(editNew);
+
+    auto* buttonRow = new QHBoxLayout;
+    auto addButton = [&](const QString& name, function<void()> onClick) {
+        auto* b = new QPushButton(name);
+        QObject::connect(b, &QPushButton::clicked, onClick);
+        buttonRow->addWidget(b);
+        };
+    addButton("Insert", [] { runAction(ACT_INSERT); });
+    addButton("Delete", [] { runAction(ACT_DELETE); });
+    addButton("Decrease Key", [] { runAction(ACT_DECREASE); });
+    addButton("Extract Min", [] { runAction(ACT_EXTRACT); });
+    addButton("Find Min", [] { runAction(ACT_FIND_MIN); });
+    addButton("Find Max", [] { runAction(ACT_FIND_MAX); });
+    addButton("Merge", [] { runAction(ACT_MERGE); });
+    addButton("Random", [] { runAction(ACT_RANDOM); });
+    addButton("Clear", [] { runAction(ACT_CLEAR); });
+    addButton("< Back", [] { timer->stop(); if (canvas->shown > 0) canvas->showFrame(canvas->shown - 1); });
+    addButton("Next >", [] { timer->stop(); if (canvas->shown + 1 < canvas->frames.size()) canvas->showFrame(canvas->shown + 1); });
+
+    auto* layout = new QVBoxLayout(window);
+    layout->addLayout(inputRow);
+    layout->addLayout(buttonRow);
+    layout->addWidget(canvas, 1);
+
+    loadFromFile();
+    canvas->frames.clear();           // don't replay the steps of loading
+    addFrame(nodeCount > 0 ? "Loaded your saved data from heap_data.txt."
+        : "Type one or more numbers (e.g. 10, 3, 7) and press Insert.");
+    canvas->showFrame(0);
+
+    window->show();
+    return app.exec();
+}
